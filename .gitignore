@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+.local/
+local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+.cxx/
+.externalNativeBuild/
+captures/
+# Firebase project-specific configuration
+/app/google-services.json
+# Signing credentials and private key material
+*.jks
+*.keystore
+keystore.properties

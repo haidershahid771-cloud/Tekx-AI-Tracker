@@ -1,0 +1,93 @@
+name: Build CS02310 SLATE submission files
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build APK, project ZIP, slides and document
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.13
+
+      - name: Compile debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Publish updated APK to GitHub Release v1.1
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view v1.1 >/dev/null 2>&1; then
+            gh release create v1.1 --title "TekXAI Tracker v1.1" --notes "Updated Android APK built from the latest main branch source."
+          fi
+          gh release upload v1.1 app/build/outputs/apk/debug/app-debug.apk --clobber
+
+      - name: Set up Python and screenshot OCR
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install document-generation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr
+          python -m pip install --upgrade pip
+          python -m pip install reportlab python-pptx pillow pytesseract
+
+      - name: Generate project PDF and 20-slide presentation
+        env:
+          INSTRUCTOR_NAME: "Sir Abdul Hanan"
+        run: python tools/build_submission.py
+
+      - name: Assemble project ZIP with APK and README
+        run: |
+          mkdir -p submission/apk
+          cp app/build/outputs/apk/debug/app-debug.apk submission/apk/TekXAI-Tracker-debug.apk
+          cp README.md submission/README.md
+          zip -r CS02310_MAD_7W_TekXAITracker_Project.zip . \
+            -x ".git/*" ".gradle/*" "*/build/*" "build/*" \
+               "local.properties" "app/google-services.json" \
+               "*.jks" "*.keystore" "keystore.properties" \
+               "CS02310_MAD_7W_TekXAITracker_Project.zip" \
+               "CS02310_MAD_7W_TekXAITracker_Slides.pptx" \
+               "CS02310_MAD_7W_TekXAITracker_Document.pdf" \
+               "_tmp*" "_slide_*.jpg"
+
+      - name: Upload exactly three SLATE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: CS02310_MAD_7W_TekXAITracker_SLATE_Files
+          path: |
+            CS02310_MAD_7W_TekXAITracker_Project.zip
+            CS02310_MAD_7W_TekXAITracker_Slides.pptx
+            CS02310_MAD_7W_TekXAITracker_Document.pdf
+          if-no-files-found: error
+          retention-days: 90
