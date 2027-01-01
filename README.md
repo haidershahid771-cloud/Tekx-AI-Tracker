@@ -6,7 +6,7 @@ TekXAI Tracker is a native Android application built with **Java** for employee 
 
 ## Section and project team
 
-**Section:** 7W
+**Section:** U
 
 - Hamza Shabbir
 - Haider Ali
