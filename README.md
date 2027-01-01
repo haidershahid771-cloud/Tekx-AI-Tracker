@@ -2,17 +2,14 @@
 
 TekXAI Tracker is a native Android application built with **Java** for employee attendance, timesheets, daily work reports, leave requests, HR documents and employee profiles. The project combines local SQLite storage for day-to-day tracker data with Firebase Authentication and Firebase cloud services for employee accounts, profile data and activity logging.
 
-> **Project status:** The repository contains the Android application source, Firebase rules, Gradle configuration and the screenshot gallery. The project owner has reported successful employee registration/login and confirmed that the in-app Admin Portal displays all employee accounts. Source-code implementation is distinguished from runtime behavior that still requires a fresh end-to-end test.
+> **Project status: Completed.** TekXAI Tracker has been developed and prepared for submission by **Hamza Shabbir** and **Haider Ali**. The repository includes the Android application source, Firebase rules, Gradle configuration, project documentation and screenshots. Firebase-backed features require the matching `google-services.json` and a configured Firebase project for end-to-end runtime testing.
 
-## Section and team
+## Section and project team
 
 **Section:** 7W
 
-| Team member | Student ID |
-|---|---:|
-| Abdullah Khan Chouhan | 70147347 |
-| Muhammad Saad Hashmi | 70146346 |
-| Hamza Abid | 70147536 |
+- Hamza Shabbir
+- Haider Ali
 
 ## Contents
 
